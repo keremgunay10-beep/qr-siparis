@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d23a2a">
+<meta name="description" content="Köşe Kafe: masanızdan QR kodla sipariş verin.">
+<title>Masadan Sipariş</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a café's own menu card on the guest's phone
+   IDEA the printed table menu + the waiter's adisyon slip
+   PICTURE header band: tea glass, coffee cup and simit on a red table, table number as a brass tag
+   COLOUR white ground, tomato red #d23a2a leading, tea amber #e9a23b, ink #1d1715
+   TYPE Archivo 800 + Inter
+   LAYOUT phone first: band, sticky category tabs, product rows, sticky cart bar; laptop: list + cart side by side */
+:root{color-scheme:light dark;--red:#d23a2a;--amb:#e9a23b;--bg:#ffffff;--ink:#1d1715;--mut:#6d625c;--line:#ece4de;--red2:#b02c1f;--soft:#fbf3ee;--card:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171211;--ink:#f6efe9;--mut:#b3a69d;--line:#2e2522;--red2:#ff6a55;--soft:#221917;--card:#1e1715}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#171211;--ink:#f6efe9;--mut:#b3a69d;--line:#2e2522;--red2:#ff6a55;--soft:#221917;--card:#1e1715}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero{position:relative;background:var(--red);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px;overflow:hidden}
+.hero svg{position:absolute;right:0;bottom:0;height:100%;width:min(62%,520px)}
+.hero .in{position:relative;max-width:1240px;margin:0 auto}
+.brand{font-size:clamp(32px,7vw,48px);font-weight:800;max-width:9ch}
+.hero p{margin:8px 0 14px;max-width:24ch;opacity:.92}
+.tag{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--red);font:800 18px Archivo,sans-serif;padding:8px 14px 8px 10px;border-radius:999px;border:0}
+.tag i{width:10px;height:10px;border-radius:50%;background:var(--amb);box-shadow:0 0 0 3px #fff,0 0 0 4px var(--amb)}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px;min-height:40px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:32px;padding-top:8px;padding-bottom:120px}
+@media(min-width:960px){.wrap{grid-template-columns:minmax(0,1fr) 360px;padding-bottom:48px}.bar{display:none!important}.side{display:block!important}}
+.cat{padding-top:20px;scroll-margin-top:70px}
+.cat h2{font-size:26px;margin-bottom:4px}
+.cat .sub{color:var(--mut);font-size:14px;margin:0 0 6px}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ico{width:56px;height:56px;border-radius:14px;background:var(--soft);display:grid;place-items:center}
+.ico svg{width:34px;height:34px}
+.item h3{font-size:17px;font-family:Inter,sans-serif;font-weight:600;letter-spacing:0;line-height:1.25}
+.item p{margin:2px 0 0;color:var(--mut);font-size:14px;line-height:1.4}
+.price{font-weight:600;white-space:nowrap;margin-top:4px;display:block}
+.badge{display:inline-block;font-size:12px;font-weight:600;color:var(--red2);border:1px solid currentColor;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.step{display:flex;align-items:center;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.step button{width:40px;height:40px;border:0;background:none;font-size:22px;line-height:1;border-radius:50%}
+.step button:hover{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.step span{min-width:22px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.add{height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--red);background:none;color:var(--red2);font-weight:700}
+.add:hover{background:var(--red);color:#fff}
+.side{display:none;position:sticky;top:76px;align-self:start;margin-top:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.panel h2{font-size:24px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.line b{font-weight:600}.line small{display:block;color:var(--mut)}
+.tot{display:flex;justify-content:space-between;font:800 22px Archivo,sans-serif;padding:14px 0 6px}
+.pay{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mut);margin:8px 0 12px}
+.pay b{color:var(--ink)}
+label{font-weight:600;font-size:14px;display:block;margin:10px 0 6px}
+textarea,input{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:10px;padding:10px 12px}
+textarea{min-height:64px;resize:vertical}
+.go{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font:700 17px Inter,sans-serif;margin-top:12px}
+.go:hover{background:#b02c1f}.go:disabled{opacity:.45;cursor:not-allowed}
+.empty{color:var(--mut);padding:20px 0;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:8;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
+.bar button{width:100%;max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);padding:0 18px;font-weight:700;font-size:17px}
+.bar em{font-style:normal;background:var(--red);color:#fff;border-radius:999px;padding:2px 10px;font-size:14px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .panel{width:100%;max-width:560px;max-height:88svh;overflow:auto;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.x{float:right;border:0;background:var(--soft);width:40px;height:40px;border-radius:50%;font-size:20px}
+.done{text-align:center;padding:8px 0}
+.done .no{font:800 64px Archivo,sans-serif;color:var(--red2);letter-spacing:-.03em;margin:4px 0}
+.track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:18px 0 8px;font-size:13px;color:var(--mut)}
+.track div{border-top:4px solid var(--line);padding-top:6px}
+.track .on{border-color:var(--red);color:var(--ink);font-weight:600}
+.ask{background:var(--soft);border-radius:16px;padding:16px;margin-top:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.note{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding-bottom:110px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.steam{animation:rise 3s ease-in-out infinite}@keyframes rise{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-6px);opacity:.3}}}
+</style>
+</head>
+<body>
+<header class="hero pad">
+  <svg viewBox="0 0 520 220" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <rect x="40" y="186" width="480" height="40" fill="#b02c1f"/>
+    <g transform="translate(120 70)">
+      <ellipse cx="40" cy="120" rx="46" ry="8" fill="#8f2418"/>
+      <path d="M8 0h64l-6 40q-10 22 0 44l4 34H10l4-34q10-22 0-44z" fill="#fff" opacity=".22"/>
+      <path d="M12 26h56l-2 14q-10 22 0 44l3 32H11l3-32q10-22 0-44z" fill="#c2410c"/>
+      <path d="M14 26h10l-2 14q-8 22 0 44l2 32h-10l3-32q10-22 0-44z" fill="#fff" opacity=".25"/>
+      <rect x="0" y="116" width="80" height="6" rx="3" fill="#e9a23b"/>
+      <path class="steam" d="M30-6q-8-12 0-22M48-8q-8-12 0-22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+    </g>
+    <g transform="translate(250 112)">
+      <ellipse cx="50" cy="80" rx="62" ry="10" fill="#8f2418"/>
+      <ellipse cx="50" cy="72" rx="58" ry="10" fill="#fff"/>
+      <path d="M12 14h76v26a38 38 0 0 1-76 0z" fill="#fff"/>
+      <path d="M88 22a16 16 0 0 1 0 28" stroke="#fff" stroke-width="8" fill="none"/>
+      <ellipse cx="50" cy="14" rx="38" ry="7" fill="#3b1d12"/>
+      <ellipse cx="44" cy="12" rx="12" ry="2.5" fill="#e9a23b" opacity=".7"/>
+      <path class="steam" d="M40 0q-8-14 0-26M58-2q-8-14 0-26" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+    </g>
+    <g transform="translate(400 120)">
+      <ellipse cx="50" cy="72" rx="56" ry="9" fill="#8f2418"/>
+      <circle cx="50" cy="40" r="42" fill="#c46a1e"/>
+      <circle cx="50" cy="40" r="18" fill="#d23a2a"/>
+      <circle cx="50" cy="40" r="42" fill="none" stroke="#e9a23b" stroke-width="5" stroke-dasharray="3 7" opacity=".9"/>
+      <path d="M18 22a40 40 0 0 1 30-18" stroke="#f3c27a" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div class="in">
+    <h1 class="brand">Köşe Kafe</h1>
+    <p>Masanızdan sipariş verin, hazırlayıp getirelim.</p>
+    <button class="tag" id="tableTag" type="button"><i></i><span id="tableTxt">Masa</span></button>
+  </div>
+</header>
+
+<nav class="tabs pad" id="tabs" aria-label="Menü kategorileri"></nav>
+
+<main class="wrap pad">
+  <section id="menu"></section>
+  <aside class="side" id="side"><div class="panel" id="cartBox"></div></aside>
+</main>
+<p class="note pad">Örnek menü ve fiyatlar. Sipariş gönderimi bu taslakta taklit edilir; mutfağa gerçek bir sipariş gitmez.</p>
+
+<div class="bar pad" id="bar" hidden><button type="button" id="barBtn"></button></div>
+<div class="sheet" id="sheet" hidden><div class="panel" id="sheetBox"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const MENU=[
+ {id:'sicak',ad:'Sıcak içecekler',alt:'Çaylar demlik usulü, kahveler taze çekilir.',ico:'cup',urun:[
+  {id:'cay',ad:'Çay',acik:'İnce belli bardakta',fiyat:25},
+  {id:'tkahve',ad:'Türk kahvesi',acik:'Yanında lokum',fiyat:70,sec:['Sade','Orta','Şekerli']},
+  {id:'latte',ad:'Latte',acik:'Çift shot espresso, süt',fiyat:95},
+  {id:'salep',ad:'Salep',acik:'Tarçınlı',fiyat:85,etiket:'Mevsimlik'}]},
+ {id:'soguk',ad:'Soğuk içecekler',alt:'',ico:'glass',urun:[
+  {id:'limonata',ad:'Ev yapımı limonata',acik:'Taze nane',fiyat:80},
+  {id:'ayran',ad:'Ayran',acik:'Köpüklü, bakır tasta',fiyat:40},
+  {id:'icelatte',ad:'Buzlu latte',acik:'',fiyat:105},
+  {id:'su',ad:'Su',acik:'0,5 L',fiyat:15}]},
+ {id:'kahvalti',ad:'Kahvaltı',alt:'Her gün 08:00–13:00 arası.',ico:'plate',urun:[
+  {id:'serpme',ad:'Serpme kahvaltı',acik:'2 kişilik, sınırsız çay',fiyat:650,etiket:'Çok sevilen'},
+  {id:'menemen',ad:'Menemen',acik:'Domates, biber, köy yumurtası',fiyat:160,sec:['Soğanlı','Soğansız']},
+  {id:'simit',ad:'Simit tabağı',acik:'Simit, beyaz peynir, domates',fiyat:110}]},
+ {id:'yemek',ad:'Ana yemekler',alt:'',ico:'bowl',urun:[
+  {id:'kofte',ad:'Izgara köfte',acik:'Piyaz ve közlenmiş biberle',fiyat:290},
+  {id:'mantı',ad:'Kayseri mantısı',acik:'Yoğurt, tereyağlı sos',fiyat:240},
+  {id:'tost',ad:'Kaşarlı tost',acik:'Patates kızartmasıyla',fiyat:130},
+  {id:'salata',ad:'Mevsim salatası',acik:'Nar ekşili',fiyat:150,etiket:'Vejetaryen'}]},
+ {id:'tatli',ad:'Tatlılar',alt:'',ico:'cake',urun:[
+  {id:'sutlac',ad:'Fırın sütlaç',acik:'',fiyat:110},
+  {id:'cheesecake',ad:'San Sebastian',acik:'Çikolata soslu',fiyat:170},
+  {id:'baklava',ad:'Fıstıklı baklava',acik:'4 dilim',fiyat:220}]}];
+const ICONS={
+ cup:'<path d="M6 12h18v6a9 9 0 0 1-18 0z" fill="var(--red)"/><path d="M24 14a4 4 0 0 1 0 8" stroke="var(--red)" stroke-width="2.5" fill="none"/><path d="M12 5q-2 3 0 5M18 5q-2 3 0 5" stroke="var(--amb)" stroke-width="2" fill="none" stroke-linecap="round"/>',
+ glass:'<path d="M9 6h16l-2 22H11z" fill="var(--amb)" opacity=".9"/><path d="M9 6h16l-.6 7H9.6z" fill="#fff" opacity=".5"/><path d="M20 3l-3 10" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round"/>',
+ plate:'<circle cx="17" cy="18" r="13" fill="var(--line)"/><circle cx="17" cy="18" r="9" fill="#fff"/><circle cx="17" cy="18" r="4" fill="var(--amb)"/>',
+ bowl:'<path d="M4 15h26a13 11 0 0 1-26 0z" fill="var(--red)"/><path d="M10 10q3-5 7 0q4-5 7 0" stroke="var(--amb)" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+ cake:'<path d="M6 16l22-8v18H6z" fill="var(--amb)"/><path d="M6 16l22-8v5L6 21z" fill="#fff" opacity=".6"/><circle cx="22" cy="8" r="3" fill="var(--red)"/>'};
+const ALL={};MENU.forEach(c=>c.urun.forEach(u=>ALL[u.id]={...u,ico:c.ico}));
+const TL=n=>n.toLocaleString('tr-TR')+' ₺';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+// Masa: ?masa=5 veya #masa-5
+let masa=null;
+try{const q=new URLSearchParams(location.search).get('masa');if(q)masa=q}catch(e){}
+const hm=location.hash.match(/masa-?(\w+)/i);if(!masa&&hm)masa=hm[1];
+if(masa)masa=String(masa).replace(/[^\w]/g,'').slice(0,6)||null;
+
+const KEY='qrsiparis-sepet-'+(masa||'yok');
+let cart=[];try{cart=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){cart=[]}
+cart=cart.filter(l=>ALL[l.id]);
+let lastOrder=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cart))}catch(e){}};
+const keyOf=(id,sec)=>id+'|'+(sec||'');
+const qtyOf=id=>cart.filter(l=>l.id===id).reduce((a,l)=>a+l.adet,0);
+const total=()=>cart.reduce((a,l)=>a+ALL[l.id].fiyat*l.adet,0);
+const count=()=>cart.reduce((a,l)=>a+l.adet,0);
+
+function add(id,sec){const k=keyOf(id,sec);const l=cart.find(x=>keyOf(x.id,x.sec)===k);if(l)l.adet++;else cart.push({id,sec:sec||'',adet:1});save();render();toast(ALL[id].ad+(sec?' ('+sec+')':'')+' sepete eklendi')}
+function change(k,d){const l=cart.find(x=>keyOf(x.id,x.sec)===k);if(!l)return;l.adet+=d;if(l.adet<=0)cart=cart.filter(x=>x!==l);save();render()}
+function minusItem(id){const ls=cart.filter(l=>l.id===id);if(ls.length)change(keyOf(id,ls[ls.length-1].sec),-1)}
+
+let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1600)}
+
+function renderTable(){$('tableTxt').textContent=masa?'Masa '+masa:'Masa seçin';}
+function renderTabs(){$('tabs').innerHTML=MENU.map((c,i)=>`<button type="button" data-cat="${c.id}" aria-current="${i===0}">${esc(c.ad)}</button>`).join('')}
+function renderMenu(){
+ $('menu').innerHTML=MENU.map(c=>`<div class="cat" id="k-${c.id}"><h2>${esc(c.ad)}</h2>${c.alt?`<p class="sub">${esc(c.alt)}</p>`:''}${c.urun.map(u=>{const q=qtyOf(u.id);
+  const ctl=u.sec?`<button class="add" type="button" data-pick="${u.id}">${q?'Ekle · '+q:'Ekle'}</button>`:(q?`<div class="step"><button type="button" aria-label="Azalt" data-minus="${u.id}">−</button><span>${q}</span><button type="button" aria-label="Arttır" data-add="${u.id}">+</button></div>`:`<button class="add" type="button" data-add="${u.id}">Ekle</button>`);
+  return `<div class="item"><div class="ico"><svg viewBox="0 0 34 34">${ICONS[c.ico]}</svg></div><div><h3>${esc(u.ad)}${u.etiket?`<span class="badge">${esc(u.etiket)}</span>`:''}</h3>${u.acik?`<p>${esc(u.acik)}</p>`:''}<span class="price">${TL(u.fiyat)}</span></div>${ctl}</div>`}).join('')}</div>`).join('');
+}
+function cartHTML(sheet){
+ if(!cart.length)return `${sheet?'<button class="x" type="button" data-close aria-label="Kapat">×</button>':''}<h2>Sepetiniz</h2><p class="empty">Henüz ürün eklemediniz.<br>Menüden seçip “Ekle”ye dokunun.</p>${waiter()}`;
+ return `${sheet?'<button class="x" type="button" data-close aria-label="Kapat">×</button>':''}<h2>Sepetiniz</h2><p class="sub" style="color:var(--mut);margin:4px 0 6px">${masa?'Masa '+esc(masa):'Masa seçilmedi'} · ${count()} ürün</p>
+ ${cart.map(l=>{const u=ALL[l.id],k=keyOf(l.id,l.sec);return `<div class="line"><div><b>${esc(u.ad)}</b>${l.sec?`<small>${esc(l.sec)}</small>`:''}</div><div class="step"><button type="button" aria-label="Azalt" data-ch="${esc(k)}" data-d="-1">−</button><span>${l.adet}</span><button type="button" aria-label="Arttır" data-ch="${esc(k)}" data-d="1">+</button></div><b style="white-space:nowrap">${TL(u.fiyat*l.adet)}</b></div>`}).join('')}
+ <div class="tot"><span>Toplam</span><span>${TL(total())}</span></div>
+ <div class="pay"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 9h18" stroke="currentColor" stroke-width="2"/></svg><span><b>Ödeme kasada.</b> Nakit veya kartla, çıkışta ödersiniz.</span></div>
+ <label for="note${sheet?'S':''}">Mutfağa not (isteğe bağlı)</label><textarea id="note${sheet?'S':''}" placeholder="Örn. köfte az pişmiş olsun">${esc(noteVal)}</textarea>
+ ${masa?'':`<label for="masaIn${sheet?'S':''}">Masa numaranız</label><input id="masaIn${sheet?'S':''}" inputmode="numeric" placeholder="Masadaki numara">`}
+ <button class="go" type="button" data-send>Siparişi gönder · ${TL(total())}</button>${waiter()}`;
+}
+function waiter(){return `<div class="ask"><b>Yardım mı lazım?</b><div class="row" style="margin-top:8px"><button class="ghost" type="button" data-call="garson">Garson çağır</button><button class="ghost" type="button" data-call="hesap">Hesabı iste</button></div></div>`}
+function doneHTML(sheet){const o=lastOrder;return `${sheet?'<button class="x" type="button" data-close aria-label="Kapat">×</button>':''}<div class="done"><p style="margin:0;color:var(--mut)">Siparişiniz alındı</p><div class="no">#${o.no}</div><p style="margin:0">Masa ${esc(o.masa)} · ${o.adet} ürün · ${TL(o.tutar)}</p>
+ <div class="track"><div class="on">Alındı</div><div class="${o.st>0?'on':''}">Hazırlanıyor</div><div class="${o.st>1?'on':''}">Masanıza geliyor</div></div>
+ <p style="color:var(--mut);font-size:14px">Ödemeyi çıkışta kasada yapabilirsiniz.</p><button class="go" type="button" data-again>Yeni sipariş ekle</button></div>`}
+
+let noteVal='';
+function render(){renderMenu();if(typeof io!=='undefined'){io.disconnect();document.querySelectorAll('.cat').forEach(c=>io.observe(c))}const box=$('cartBox');box.innerHTML=lastOrder&&!cart.length?doneHTML(false):cartHTML(false);
+ const n=count();$('bar').hidden=!n;$('barBtn').innerHTML=`<span>Sepeti gör <em>${n}</em></span><span>${TL(total())}</span>`;
+ if(!$('sheet').hidden)$('sheetBox').innerHTML=lastOrder&&!cart.length?doneHTML(true):cartHTML(true);}
+
+function openSheet(html){$('sheetBox').innerHTML=html;$('sheet').hidden=false}
+function pickOptions(id){const u=ALL[id];openSheet(`<button class="x" type="button" data-close aria-label="Kapat">×</button><h2>${esc(u.ad)}</h2><p style="color:var(--mut);margin:6px 0 12px">Nasıl olsun?</p><div class="row">${u.sec.map(s=>`<button class="ghost" type="button" data-opt="${id}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>`)}
+function tablePicker(){openSheet(`<button class="x" type="button" data-close aria-label="Kapat">×</button><h2>Masa numarası</h2><p style="color:var(--mut);margin:6px 0 4px">Normalde masadaki QR kod bunu otomatik doldurur.</p><label for="tp">Masa</label><input id="tp" inputmode="numeric" value="${esc(masa||'')}"><button class="go" type="button" data-settable>Kaydet</button>`)}
+
+function send(src){
+ const inp=$('masaIn'+src);if(!masa&&inp){const v=inp.value.replace(/[^\w]/g,'').slice(0,6);if(!v){inp.focus();toast('Lütfen masa numaranızı yazın');return}masa=v;renderTable()}
+ const btn=document.querySelector('[data-send]');document.querySelectorAll('[data-send]').forEach(b=>{b.disabled=true;b.textContent='Gönderiliyor…'});
+ setTimeout(()=>{lastOrder={no:100+Math.floor(Math.random()*900),masa,adet:count(),tutar:total(),st:0};cart=[];noteVal='';save();render();
+  if(!window.matchMedia('(min-width:960px)').matches)openSheet(doneHTML(true));
+  setTimeout(()=>{if(lastOrder){lastOrder.st=1;render()}},2500);setTimeout(()=>{if(lastOrder){lastOrder.st=2;render()}},6000)},900);
+}
+
+document.addEventListener('input',e=>{if(e.target.id==='note'||e.target.id==='noteS')noteVal=e.target.value});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.cat){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b===t));$('k-'+d.cat).scrollIntoView({behavior:'smooth'});return}
+ if(d.add)return add(d.add);
+ if(d.minus)return minusItem(d.minus);
+ if(d.pick)return pickOptions(d.pick);
+ if(d.opt){$('sheet').hidden=true;return add(d.opt,d.s)}
+ if(d.ch)return change(d.ch,+d.d);
+ if('close' in d){$('sheet').hidden=true;return}
+ if('send' in d)return send(t.closest('#sheetBox')?'S':'');
+ if('again' in d){lastOrder=null;$('sheet').hidden=true;render();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(d.call){toast(d.call==='garson'?'Garson masanıza geliyor':'Hesap isteğiniz iletildi');return}
+ if('settable' in d){const v=$('tp').value.replace(/[^\w]/g,'').slice(0,6);if(v){masa=v;renderTable();$('sheet').hidden=true;render()}return}
+ if(t.id==='barBtn')return openSheet(lastOrder&&!cart.length?doneHTML(true):cartHTML(true));
+ if(t.id==='tableTag')return tablePicker();
+});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
+
+// aktif sekmeyi kaydırmaya göre güncelle
+var io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const id=en.target.id.slice(2);document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.cat===id;b.setAttribute('aria-current',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});
+
+renderTable();renderTabs();render();
+document.querySelectorAll('.cat').forEach(c=>io.observe(c));
+}
+</script>
+</body>
+</html>
